@@ -1,3 +1,6 @@
 target/
 
 **/.direnv/
+
+# not supposed to publish puzzle input. Let's just ignore it until a more elegant situation is figured out
+**/input/
