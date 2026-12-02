@@ -23,86 +23,48 @@ Flake](https://nixos.wiki/wiki/Flakes)
 
 # Latest Solved Problem:
 
-## Day 3: Rucksack Reorganization
-
-### Setup
-
-Since prioritization is based on the index of a character in an
-alphabet, it seemed like we'd need a good way to get that index. Note
-the `.` at the front of the alphabet so I wouldn't have to add one to
-indices lol
-
-``` rust
-// Could this be a HashMap and avoid the iteration for position? Yes
-// But. Constructing a global char slice is easier
-const ALPHABET: &'static [char] = &[
-    '.', 'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l', 'm', 'n', 'o', 'p', 'q', 'r',
-    's', 't', 'u', 'v', 'w', 'x', 'y', 'z', 'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K',
-    'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z',
-];
-
-fn get_priority(e: char) -> Option<usize> {
-    ALPHABET.iter().position(|a| a == &e)
-}
-```
+## Day 1: Dusty Shed
 
 ### Part 1
 
-My initial solution was a bit messier. I first created a
-`Vec<Vec<char>>` from the input file, and then iterated over that
-creating the hashmaps and looking at the results of the intersection.
-
-This cleaned up solution makes the whole thing one expression, which is
-kinda fun
-
 ``` rust
-fn part_one() -> usize {
-    std::fs::read_to_string("../input/sample")
-        .unwrap()
-        .lines()
-        .filter_map(|line| {
-            let sets: Vec<HashSet<char>> = line
-                .chars()
-                .collect::<Vec<char>>()
-                .chunks(line.len() / 2)
-                .map(|chunk| HashSet::from_iter(chunk.iter().cloned()))
-                .collect();
-            sets[0].intersection(&sets[1]).cloned().max()
-        })
-        .filter_map(get_priority)
-        .sum()
+pub fn part_one(filename: impl AsRef<Path>) -> usize {
+    let input = util::split_lines_into::<usize>(filename);
+    let mut counts: HashMap<usize, usize> = HashMap::with_capacity(input.len());
+
+    for e in input {
+        counts.entry(e).and_modify(|x| *x += 1).or_insert(1);
+    }
+
+    let mut tuple_list = counts.into_iter().collect::<Vec<(usize, usize)>>();
+    tuple_list.sort_by(|a, b| b.1.cmp(&a.1));
+    tuple_list.into_iter().take(3).map(|(a, _)| a).product()
 }
 ```
 
 ### Part 2
 
-The simple solution here would have been to stick with set intersection.
-For sets `a, b, c`, you'd simply perform something like:
-
 ``` rust
-let result = a.intersection(b).intersection(c).max()
-```
+pub fn part_two(filename: impl AsRef<Path>) -> usize {
+    let input = util::split_lines_into::<usize>(filename);
+    let mut counts: HashMap<usize, usize> = HashMap::new();
 
-However, there were some issues with chaining intersections in this way.
-Since it was late, I decided to use the `HashSet::retain()` function
-which mutates `self`, and removes everything not matching the predicate.
+    for e in input {
+        counts.entry(e).and_modify(|x| *x += 1).or_insert(1);
+    }
 
-It actually turned out to be a pretty tidy solution, I think.
-
-``` rust
-fn part_two() -> usize {
-    std::fs::read_to_string("../input/puzzle")
-        .unwrap()
-        .lines()
-        .map(|line| line.chars().collect())
-        .collect::<Vec<HashSet<char>>>()
-        .chunks(3)
-        .filter_map(|chunk| {
-            let mut result = chunk[0].clone();
-            result.retain(|c| chunk[1].contains(c) && chunk[2].contains(c));
-            result.iter().cloned().max()
-        })
-        .filter_map(get_priority)
-        .sum()
+    let mut tuple_list = counts.into_iter().collect::<Vec<(usize, usize)>>();
+    tuple_list.sort_by(|a, b| a.1.cmp(&b.1));
+    tuple_list.into_iter().take(3).map(|(a, _)| a).product()
 }
 ```
+
+### Notes
+
+Nothing too crazy so far. I'm happy to have a very generic
+`split_lines_into<T>` function. I think this shall be very useful for at
+least a few more days this year
+
+I feel like there's probably a cleaner way to handle the collecting of
+the hashmap into a sorted vector of tuples. If I were to go back and
+improve this in some way, it would be that.
