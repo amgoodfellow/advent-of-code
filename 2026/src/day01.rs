@@ -4,7 +4,7 @@ use std::path::Path;
 
 pub fn part_one(filename: impl AsRef<Path>) -> usize {
     let input = util::split_lines_into::<usize>(filename);
-    let mut counts: HashMap<usize, usize> = HashMap::with_capacity(input.len());
+    let mut counts: HashMap<usize, usize> = HashMap::new();
 
     for e in input {
         counts.entry(e).and_modify(|x| *x += 1).or_insert(1);

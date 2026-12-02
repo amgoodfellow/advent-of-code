@@ -26,10 +26,14 @@
         devShell = pkgs.mkShell {
           buildInputs = [
             cargo
+            cargo-flamegraph
+            perf
+            hyperfine
             clippy
             rust-analyzer
             rustc
             rustfmt
+            samply
           ];
 
         };

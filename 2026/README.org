@@ -10,8 +10,9 @@ use std::str::FromStr;
 #+end_src
 ** Read by Line
 #+begin_src rust :tangle src/util.rs :comments link
-pub fn split_lines_into<T: FromStr>(filename: impl AsRef<Path>) -> Vec<T>
+pub fn split_lines_into<T>(filename: impl AsRef<Path>) -> Vec<T>
 where
+    T: FromStr,
     <T as FromStr>::Err: Debug,
 {
     fs::read_to_string(filename)
@@ -21,7 +22,21 @@ where
         .collect()
 }
 #+end_src
-** Read by Line, Split by Regex
+** Read by Line, Split by Custom Function
+#+begin_src rust :tangle src/util.rs :comments link
+fn split_lines_with_fn<T, F>(filename: impl AsRef<Path>, function: F) -> Vec<T>
+where
+    <T as FromStr>::Err: Debug,
+    F: FnMut(&str) -> T,
+    T: FromStr,
+{
+    fs::read_to_string(filename)
+        .unwrap()
+        .lines()
+        .map(function)
+        .collect()
+}
+#+end_src
 
 * Day 1: Dusty Shed
 ** Part 1
