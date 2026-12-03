@@ -14,4 +14,4 @@ Inside of each day will be a folder for the language the day's puzzle was comple
 Also! A new change starting in ~2022/~ will be the addition of a [[https://nixos.wiki/wiki/Flakes][Nix Flake]]
 
 * Latest Solved Problem:
-#+INCLUDE: "./2026/README.org::* Day 1: Dusty Shed"
+#+INCLUDE: "./2026/README.org::* Day 2: Fulminating Farmland"

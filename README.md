@@ -23,48 +23,81 @@ Flake](https://nixos.wiki/wiki/Flakes)
 
 # Latest Solved Problem:
 
-## Day 1: Dusty Shed
+## Day 2: Fulminating Farmland
 
 ### Part 1
 
 ``` rust
-pub fn part_one(filename: impl AsRef<Path>) -> usize {
-    let input = util::split_lines_into::<usize>(filename);
-    let mut counts: HashMap<usize, usize> = HashMap::with_capacity(input.len());
+pub fn part_one(pattern: &str) -> usize {
+    let instructions: Vec<char> = iter::once('r').chain(pattern.chars()).collect();
+    let waypoint_options = vec!['r', 'o', 'y', 'g', 'b', 'v'];
 
-    for e in input {
-        counts.entry(e).and_modify(|x| *x += 1).or_insert(1);
+    let mut distances = HashMap::new();
+    for index in 0..waypoint_options.len() {
+        for next in 0..waypoint_options.len() {
+            let distance = {
+                if next < index {
+                    6 - (index - next)
+                } else if next > index {
+                    next - index
+                } else {
+                    6
+                }
+            };
+            distances.insert((waypoint_options[index], waypoint_options[next]), distance);
+        }
     }
 
-    let mut tuple_list = counts.into_iter().collect::<Vec<(usize, usize)>>();
-    tuple_list.sort_by(|a, b| b.1.cmp(&a.1));
-    tuple_list.into_iter().take(3).map(|(a, _)| a).product()
+    instructions
+        .windows(2)
+        .filter_map(|pair| distances.get(&(pair[0], pair[1])))
+        .sum()
 }
 ```
 
 ### Part 2
 
 ``` rust
-pub fn part_two(filename: impl AsRef<Path>) -> usize {
-    let input = util::split_lines_into::<usize>(filename);
-    let mut counts: HashMap<usize, usize> = HashMap::new();
+pub fn part_two(pattern: &str) -> usize {
+    let mut instructions: Vec<char> = iter::once('r').chain(pattern.chars()).collect();
+    let waypoint_options = vec!['r', 'o', 'y', 'g', 'b', 'v'];
 
-    for e in input {
-        counts.entry(e).and_modify(|x| *x += 1).or_insert(1);
+    let sorting_helper =
+        HashMap::from([('r', 1), ('o', 6), ('y', 5), ('g', 4), ('b', 3), ('v', 2)]);
+    instructions.sort_by_key(|k| sorting_helper.get(k).unwrap());
+
+    let mut distances = HashMap::new();
+    for index in 0..waypoint_options.len() {
+        for next in 0..waypoint_options.len() {
+            let distance = {
+                if next < index {
+                    6 - (index - next)
+                } else if next > index {
+                    next - index
+                } else {
+                    6
+                }
+            };
+            distances.insert((waypoint_options[index], waypoint_options[next]), distance);
+        }
     }
 
-    let mut tuple_list = counts.into_iter().collect::<Vec<(usize, usize)>>();
-    tuple_list.sort_by(|a, b| a.1.cmp(&b.1));
-    tuple_list.into_iter().take(3).map(|(a, _)| a).product()
+    instructions
+        .windows(2)
+        .filter_map(|pair| distances.get(&(pair[0], pair[1])))
+        .sum()
 }
 ```
 
 ### Notes
 
-Nothing too crazy so far. I'm happy to have a very generic
-`split_lines_into<T>` function. I think this shall be very useful for at
-least a few more days this year
-
-I feel like there's probably a cleaner way to handle the collecting of
-the hashmap into a sorted vector of tuples. If I were to go back and
-improve this in some way, it would be that.
+- I decided to change how the input works for this puzzle, since the
+  puzzle text itself is just relatively small string, and the waypoint
+  options are a repeating cycle. So instead of getting a filename, these
+  days get a simple `&str` just gotten from `std::fs::read_to_string`
+  and `trim`
+- Part 2 is very cute - I like that it can all be solved with a very
+  simple sort. The ease of part 2 with the custom sorting does make me
+  wonder if there's a more clever approach for calculating distances. If
+  I had more time, I'd be tempted to try and think of something better
+  there

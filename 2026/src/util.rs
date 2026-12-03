@@ -20,7 +20,7 @@ where
 // Read by Line:1 ends here
 
 // [[file:../README.org::*Read by Line, Split by Regex][Read by Line, Split by Regex:1]]
-fn split_lines_with_fn<T, F>(filename: impl AsRef<Path>, function: F) -> Vec<T>
+pub fn split_lines_with_fn<T, F>(filename: impl AsRef<Path>, function: F) -> Vec<T>
 where
     <T as FromStr>::Err: Debug,
     F: FnMut(&str) -> T,
