@@ -23,81 +23,82 @@ Flake](https://nixos.wiki/wiki/Flakes)
 
 # Latest Solved Problem:
 
-## Day 2: Fulminating Farmland
+## Day 3: Foggy Forest
 
 ### Part 1
 
 ``` rust
-pub fn part_one(pattern: &str) -> usize {
-    let instructions: Vec<char> = iter::once('r').chain(pattern.chars()).collect();
-    let waypoint_options = vec!['r', 'o', 'y', 'g', 'b', 'v'];
+pub fn part_one(filename: impl AsRef<Path>) -> usize {
+    let input: Vec<Vec<char>> = util::split_lines_with_fn(filename, |line| line.chars().collect());
 
-    let mut distances = HashMap::new();
-    for index in 0..waypoint_options.len() {
-        for next in 0..waypoint_options.len() {
-            let distance = {
-                if next < index {
-                    6 - (index - next)
-                } else if next > index {
-                    next - index
-                } else {
-                    6
+    let mut sum = 0;
+    for x in 0..input.len() {
+        for y in 0..input[0].len() {
+            if input[x][y] == '#' {
+                // check for squares assuming current is top left
+                let smallest_side_length = min(input.len() - x, input[0].len() - y);
+                if smallest_side_length > 0 {
+                    for n in 1..smallest_side_length {
+                        let top_right = input[x + n][y];
+                        let bottom_left = input[x][y + n];
+                        let bottom_right = input[x + n][y + n];
+                        match (top_right, bottom_left, bottom_right) {
+                            ('#', '#', '#') => sum += 1,
+                            _ => (),
+                        }
+                    }
                 }
-            };
-            distances.insert((waypoint_options[index], waypoint_options[next]), distance);
+            }
         }
     }
-
-    instructions
-        .windows(2)
-        .filter_map(|pair| distances.get(&(pair[0], pair[1])))
-        .sum()
+    sum
 }
 ```
 
 ### Part 2
 
 ``` rust
-pub fn part_two(pattern: &str) -> usize {
-    let mut instructions: Vec<char> = iter::once('r').chain(pattern.chars()).collect();
-    let waypoint_options = vec!['r', 'o', 'y', 'g', 'b', 'v'];
+pub fn part_two(filename: impl AsRef<Path>) -> usize {
+    let input: Vec<Vec<char>> = util::split_lines_with_fn(filename, |line| line.chars().collect());
 
-    let sorting_helper =
-        HashMap::from([('r', 1), ('o', 6), ('y', 5), ('g', 4), ('b', 3), ('v', 2)]);
-    instructions.sort_by_key(|k| sorting_helper.get(k).unwrap());
+    let mut sum = 0;
+    for x in 0..input.len() {
+        for y in 0..input[0].len() {
+            if input[x][y] == '#' {
 
-    let mut distances = HashMap::new();
-    for index in 0..waypoint_options.len() {
-        for next in 0..waypoint_options.len() {
-            let distance = {
-                if next < index {
-                    6 - (index - next)
-                } else if next > index {
-                    next - index
-                } else {
-                    6
+                // check for squares assuming current is top left
+                // increment y, then go down all of x, keeping track of delta_x, delta_y
+                // use the same offsets to compute other relative positions
+                for j in y + 1..input[x].len() {
+                    for i in x..input.len() {
+                        if input[i][j] == '#' {
+                            let delta_x = j - y;
+                            let delta_y = i - x;
+                            if j < delta_y || y < delta_y {
+                                continue;
+                            }
+                            let bottom_right =
+                                input.get(i + delta_x).and_then(|v| v.get(j - delta_y));
+                            let bottom_left =
+                                input.get(x + delta_x).and_then(|v| v.get(y - delta_y));
+                            match (bottom_left, bottom_right) {
+                                (Some('#'), Some('#')) => sum += 1,
+                                _ => (),
+                            }
+                        }
+                    }
                 }
-            };
-            distances.insert((waypoint_options[index], waypoint_options[next]), distance);
+            }
         }
     }
-
-    instructions
-        .windows(2)
-        .filter_map(|pair| distances.get(&(pair[0], pair[1])))
-        .sum()
+    sum
 }
 ```
 
 ### Notes
 
-- I decided to change how the input works for this puzzle, since the
-  puzzle text itself is just relatively small string, and the waypoint
-  options are a repeating cycle. So instead of getting a filename, these
-  days get a simple `&str` just gotten from `std::fs::read_to_string`
-  and `trim`
-- Part 2 is very cute - I like that it can all be solved with a very
-  simple sort. The ease of part 2 with the custom sorting does make me
-  wonder if there's a more clever approach for calculating distances. If
-  I had more time, I'd be tempted to try and think of something better
-  there
+- Part 2 took me an embarassingly long time to realize how to compute
+  the rotated square's new coordinate
+- I also wish I could get rid of the overflow checks for `delta_x`,
+  `delta_y` and either wrap it into the iteration or into the Option
+  chain going on when checking the input array

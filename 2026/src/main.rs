@@ -1,8 +1,9 @@
-mod day02;
+use day03::{part_one, part_two};
+
+mod day03;
 mod util;
 
 fn main() {
-    let input = std::fs::read_to_string("puzzle.txt").unwrap();
-    println!("{}", day02::part_one(input.trim()));
-    println!("{}", day02::part_two(input.trim()));
+    println!("{}", part_one("puzzle.txt"));
+    println!("{}", part_two("puzzle.txt"));
 }
